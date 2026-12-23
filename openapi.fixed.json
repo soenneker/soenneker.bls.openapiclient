@@ -1,0 +1,423 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Bls API",
+    "version": "2"
+  },
+  "servers": [
+    {
+      "url": "https://api.bls.gov/publicAPI/v2"
+    }
+  ],
+  "paths": {
+    "/timeseries/data/{seriesId}": {
+      "get": {
+        "operationId": "ReadSeries",
+        "parameters": [
+          {
+            "name": "seriesId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "latest",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "startyear",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endyear",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "registrationkey",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "catalog",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "calculations",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "annualaverage",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "aspects",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/timeseries/data/": {
+      "post": {
+        "operationId": "QuerySeries",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeriesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/timeseries/popular": {
+      "get": {
+        "operationId": "PopularSeries",
+        "parameters": [
+          {
+            "name": "survey",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/surveys": {
+      "get": {
+        "operationId": "ListSurveys",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/surveys/{survey}": {
+      "get": {
+        "operationId": "ReadSurvey",
+        "parameters": [
+          {
+            "name": "survey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Survey": {
+        "type": "object",
+        "properties": {
+          "survey_abbreviation": {
+            "type": "string"
+          },
+          "survey_name": {
+            "type": "string"
+          },
+          "allowsNetChange": {
+            "type": "string"
+          },
+          "allowsPercentChange": {
+            "type": "string"
+          },
+          "hasAnnualAverages": {
+            "type": "string"
+          }
+        }
+      },
+      "Observation": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "periodName": {
+            "type": "string"
+          },
+          "latest": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "footnotes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObservationFootnotesItem"
+            }
+          },
+          "aspects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObservationAspectsItem"
+            }
+          },
+          "calculations": {
+            "$ref": "#/components/schemas/ObservationCalculations"
+          }
+        }
+      },
+      "Series": {
+        "type": "object",
+        "properties": {
+          "seriesID": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Observation"
+            }
+          },
+          "catalog": {
+            "$ref": "#/components/schemas/SeriesCatalogProperty"
+          }
+        }
+      },
+      "SeriesResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "responseTime": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "Results": {
+            "$ref": "#/components/schemas/SeriesResponseResults"
+          }
+        }
+      },
+      "SurveyResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "responseTime": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "Results": {
+            "$ref": "#/components/schemas/SurveyResponseResults"
+          }
+        }
+      },
+      "SeriesRequest": {
+        "required": [
+          "seriesid"
+        ],
+        "type": "object",
+        "properties": {
+          "seriesid": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "startyear": {
+            "type": "string"
+          },
+          "endyear": {
+            "type": "string"
+          },
+          "registrationkey": {
+            "type": "string"
+          },
+          "catalog": {
+            "type": "boolean"
+          },
+          "calculations": {
+            "type": "boolean"
+          },
+          "annualaverage": {
+            "type": "boolean"
+          },
+          "aspects": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ObservationFootnotesItem": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "ObservationAspectsItem": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "ObservationCalculations": {
+        "type": "object",
+        "properties": {
+          "net_changes": {
+            "$ref": "#/components/schemas/ObservationCalculationsNetChangesProperty"
+          },
+          "pct_changes": {
+            "$ref": "#/components/schemas/ObservationCalculationsPctChangesProperty"
+          }
+        }
+      },
+      "SeriesResponseResults": {
+        "type": "object",
+        "properties": {
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Series"
+            }
+          }
+        }
+      },
+      "SurveyResponseResults": {
+        "type": "object",
+        "properties": {
+          "survey": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Survey"
+            }
+          }
+        }
+      },
+      "SeriesCatalogProperty": {
+        "type": "object"
+      },
+      "ObservationCalculationsNetChangesProperty": {
+        "type": "object"
+      },
+      "ObservationCalculationsPctChangesProperty": {
+        "type": "object"
+      }
+    }
+  },
+  "x-client-unused-schemas": {
+    "SeriesCatalog": {
+      "type": "object"
+    },
+    "ObservationCalculationsNetChanges": {
+      "type": "object"
+    },
+    "ObservationCalculationsPctChanges": {
+      "type": "object"
+    },
+    "ExamplePayload": {
+      "type": "object",
+      "description": "Placeholder schema for path example refs"
+    }
+  }
+}
